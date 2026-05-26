@@ -58,6 +58,21 @@ def run_cmd(args, stdin_data=None):
     return result.returncode, result.stdout.decode(), result.stderr.decode()
 
 
+def run_cmd_env(args, env, stdin_data=None):
+    env_merged = os.environ.copy()
+    env_merged.update(env)
+    env_merged["PAGER"] = "cat"
+    
+    result = subprocess.run(
+        args,
+        input=stdin_data.encode() if stdin_data else None,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env_merged
+    )
+    return result.returncode, result.stdout.decode(), result.stderr.decode()
+
+
 def read_rss_kib(pid):
     try:
         with open(f"/proc/{pid}/status", "r") as f:
@@ -670,3 +685,166 @@ def test_scenario_12_large_file_streaming(tmp_workspace):
     assert os.path.exists(restored_archive)
     assert unpack_rss_kib < 262144, f"AegisQR unpack RSS too high: {unpack_rss_kib} KiB"
     assert sha256_file(archive_path) == sha256_file(restored_archive)
+
+
+# ==========================================
+# Scenario 13: Suite Package Install & PATH Validation
+# ==========================================
+def test_scenario_13_installer(tmp_workspace):
+    env = os.environ.copy()
+    env["HOME"] = tmp_workspace
+    local_bin = os.path.join(tmp_workspace, ".local/bin")
+    env["PATH"] = f"{local_bin}:{env.get('PATH', '')}"
+
+    # Run installer script
+    script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../scripts/install.sh"))
+    res = subprocess.run([script_path], env=env, capture_output=True, text=True)
+    assert res.returncode == 0, f"Installer failed: {res.stderr}"
+
+    # Verify both binaries copied
+    installed_aegisqr = os.path.join(local_bin, "aegisqr")
+    installed_aicx = os.path.join(local_bin, "aicx")
+    assert os.path.exists(installed_aegisqr)
+    assert os.path.exists(installed_aicx)
+
+    # Run verify-install.sh
+    verify_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../scripts/verify-install.sh"))
+    res_ver = subprocess.run([verify_path], env=env, capture_output=True, text=True)
+    assert res_ver.returncode == 0, f"Verification failed: {res_ver.stderr}"
+
+    # Run uninstall.sh
+    uninstall_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../scripts/uninstall.sh"))
+    res_un = subprocess.run([uninstall_path], env=env, capture_output=True, text=True)
+    assert res_un.returncode == 0, f"Uninstallation failed: {res_un.stderr}"
+    assert not os.path.exists(installed_aegisqr)
+    assert not os.path.exists(installed_aicx)
+
+
+# ==========================================
+# Scenario 14: License Trial / Unlicensed Mode
+# ==========================================
+def test_scenario_14_trial_mode(tmp_workspace):
+    env = os.environ.copy()
+    env["HOME"] = tmp_workspace
+
+    # Status check should return unlicensed
+    code, out, err = run_cmd_env([AEGISQR_BIN, "license", "status", "--json"], env)
+    assert code == 0
+    status = json.loads(out)
+    assert status["status"] == "unlicensed"
+
+    # Core packaging functions must not be blocked (DoD honor trial rule)
+    source_file = os.path.join(tmp_workspace, "test.txt")
+    with open(source_file, "w") as f:
+        f.write("unlicensed core test")
+    capsule = os.path.join(tmp_workspace, "trial_core.aqr")
+    code, out, err = run_cmd_env([
+        AEGISQR_BIN, "pack", source_file, "--out", capsule, "--passphrase-stdin"
+    ], env, stdin_data="pw\n")
+    assert code == 0, f"Core functions blocked under trial: {err}"
+    assert os.path.exists(capsule)
+
+
+# ==========================================
+# Scenario 15: Commercial License Installation & Status
+# ==========================================
+def test_scenario_15_commercial_license(tmp_workspace):
+    env = os.environ.copy()
+    env["HOME"] = tmp_workspace
+
+    license_fixture = os.path.abspath(os.path.join(os.path.dirname(__file__), "fixtures/valid_license.aqlic"))
+
+    # Install license
+    code, out, err = run_cmd_env([
+        AEGISQR_BIN, "license", "install", license_fixture
+    ], env)
+    assert code == 0, f"License installation failed: {err}"
+    assert "Installed license" in out
+
+    # Check status (aegisqr)
+    code, out, err = run_cmd_env([AEGISQR_BIN, "license", "status", "--json"], env)
+    assert code == 0
+    status = json.loads(out)
+    assert status["status"] == "valid"
+    assert status["organization"] == "Example Retail Co"
+    assert status["tier"] == "enterprise"
+    assert status["seats"] == 500
+
+    # Verify aicx automatically shares the installed license
+    code, out, err = run_cmd_env([AICX_BIN, "license", "status", "--json"], env)
+    assert code == 0
+    status_aicx = json.loads(out)
+    assert status_aicx["status"] == "valid"
+    assert status_aicx["organization"] == "Example Retail Co"
+    assert status_aicx["tier"] == "enterprise"
+
+
+# ==========================================
+# Scenario 16: License Failure Cases (Tampered & Expired)
+# ==========================================
+def test_scenario_16_license_failures(tmp_workspace):
+    env = os.environ.copy()
+    env["HOME"] = tmp_workspace
+
+    # 1. Test authentic but expired license
+    expired_fixture = os.path.abspath(os.path.join(os.path.dirname(__file__), "fixtures/expired_license.aqlic"))
+    code, out, err = run_cmd_env([AEGISQR_BIN, "license", "install", expired_fixture], env)
+    assert code == 0
+    code, out, err = run_cmd_env([AEGISQR_BIN, "license", "status", "--json"], env)
+    assert code == 0
+    status = json.loads(out)
+    assert status["status"] == "expired"
+
+    # 2. Test authentic grace period license
+    grace_fixture = os.path.abspath(os.path.join(os.path.dirname(__file__), "fixtures/grace_license.aqlic"))
+    code, out, err = run_cmd_env([AEGISQR_BIN, "license", "install", grace_fixture], env)
+    assert code == 0
+    code, out, err = run_cmd_env([AEGISQR_BIN, "license", "status", "--json"], env)
+    assert code == 0
+    status = json.loads(out)
+    assert status["status"] == "grace_period"
+    assert "WARNING: License expired. Running in grace period:" in err
+
+    # 3. Test tampered license organization
+    with open(grace_fixture, "r") as f:
+        lic_data = json.load(f)
+    lic_data["customer"]["organization"] = "Tampered Corp LLC"
+    tampered_path = os.path.join(tmp_workspace, "tampered.aqlic")
+    with open(tampered_path, "w") as f:
+        json.dump(lic_data, f)
+
+    # Installing tampered license must fail signature check immediately
+    code, out, err = run_cmd_env([AEGISQR_BIN, "license", "install", tampered_path], env)
+    assert code != 0
+    assert "signature verification failed" in err or "integrity check failed" in err
+
+
+# ==========================================
+# Scenario 17: Standardized JSON Parsing for Programmatic Subprocessing
+# ==========================================
+def test_scenario_17_standardized_json_flag(tmp_workspace):
+    url_file = os.path.join(tmp_workspace, "url.txt")
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "pack-retail",
+        "--retailer-id", "aegisqr",
+        "--sku", "1002345",
+        "--store-id", "store-0452",
+        "--privkey", KEY1_PRIV,
+        "--kid", "key-1",
+        "--out", url_file
+    ])
+    assert code == 0
+
+    # Verify standard browser compatible universallink format
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "verify-retail",
+        "--url-file", url_file,
+        "--pubkey", KEY1_PUB,
+        "--kid", "key-1",
+        "--json"
+    ])
+    assert code == 0
+    out_json = json.loads(out)
+    assert out_json["verification"] == "succeeded"
+    assert out_json["payload"]["sku"] == "1002345"
+    assert out_json["payload"]["store_id"] == "store-0452"
