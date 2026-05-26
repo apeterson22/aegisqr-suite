@@ -1,0 +1,23 @@
+# Sibling repository codebases
+/AegisQR/
+/aicx/
+
+# Local Python Virtual Environments and Caches
+.venv/
+**/__pycache__/
+**/.pytest_cache/
+.cargo/
+
+# Local development logs, reports, and scratch folders
+reports/
+demo_scratch/
+scratch/
+enterprise-scenarios/reports/
+enterprise-scenarios/.venv/
+enterprise-scenarios/__pycache__/
+enterprise-scenarios/.pytest_cache/
+
+# Antigravity & Agent workspace configurations
+.antigravitycli/
+.codex/
+.agents/

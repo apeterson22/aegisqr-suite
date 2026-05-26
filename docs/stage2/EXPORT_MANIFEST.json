@@ -1,0 +1,18 @@
+{
+  "export_name": "aegisqr_aicx_stage2_productization_export",
+  "created": "2026-05-26",
+  "files": [
+    "README.md",
+    "STAGE_2_PRODUCTIZATION_PLAN.md",
+    "PACKAGING_AND_DISTRIBUTION_PLAN.md",
+    "LICENSING_AND_SEAT_TRACKING_PLAN.md",
+    "ENTERPRISE_SCENARIO_TESTING_PLAN.md",
+    "VERSIONING_AND_RELEASE_PLAN.md",
+    "CLIENT_INTEGRATION_GUIDE.md",
+    "GITHUB_ISSUES_STAGE_2.md",
+    "AGENT_FLEET_PROMPTS_STAGE_2.md",
+    "ROOT_LAUNCH_PROMPT_STAGE_2.md",
+    "HANDOFF_AND_TOKEN_EXHAUSTION_PLAN.md"
+  ],
+  "purpose": "Stage 2 productization, packaging, licensing, and enterprise scenario testing plan for AegisQR + AICX."
+}

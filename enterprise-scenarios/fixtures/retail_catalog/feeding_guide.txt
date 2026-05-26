@@ -1,0 +1,3 @@
+Store catalog for store 0452.
+Feeding recommendations for premium dog food products.
+Contains nutritional guidelines, portion sizes, and breed-specific advice.
