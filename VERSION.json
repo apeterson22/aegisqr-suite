@@ -1,0 +1,8 @@
+{
+  "suite_version": "0.2.0-beta.1",
+  "release_channel": "beta",
+  "aegisqr_version": "0.1.0-featured",
+  "aicx_version": "0.1.0-featured",
+  "build_date": "2026-05-26",
+  "license_schema": "aqlic-v1"
+}
