@@ -2,7 +2,7 @@
 
 ## Primary goal
 
-Build AICX into a deterministic, adaptive, inspectable, enterprise-grade archive and compression system that can create retail knowledge packs, sidecar metadata, SKU/UPC indexes, ScoutAI context, digest metadata, and safe selective extraction workflows.
+Build AICX into a deterministic, adaptive, inspectable, enterprise-grade archive and compression system that can create retail knowledge packs, sidecar metadata, SKU/UPC indexes, AegisAI context, digest metadata, and safe selective extraction workflows.
 
 ## Scope
 
@@ -15,7 +15,7 @@ AICX owns:
 - Archive inspection without full extraction.
 - Retail knowledge pack profile.
 - SKU/UPC/category indexes.
-- ScoutAI context metadata.
+- AegisAI context metadata.
 - Safe extraction and path traversal protection.
 - AegisQR handoff metadata.
 
@@ -54,7 +54,7 @@ Sidecar should include:
 - entrypoint candidates
 - query hints
 - SKU/UPC index metadata
-- ScoutAI context metadata
+- AegisAI context metadata
 - recommended AegisQR profile
 - archive inspection envelope or raw sidecar compatibility mode
 
@@ -75,7 +75,7 @@ AICX must support a `retail-knowledge-pack` profile for packaging:
 - product category data
 - SDS/safety documents
 - product training content
-- ScoutAI prompt/context files
+- AegisAI prompt/context files
 - planogram references
 - media metadata, not video blobs unless explicitly requested
 
@@ -119,7 +119,7 @@ AICX goal is complete when:
 - Archive inspection works without full extraction.
 - Retail knowledge pack profile works.
 - SKU/UPC index metadata is present.
-- ScoutAI context metadata is present.
+- AegisAI context metadata is present.
 - Archive verification rejects tampering.
 - Selective extraction works safely.
 - Path traversal is blocked.

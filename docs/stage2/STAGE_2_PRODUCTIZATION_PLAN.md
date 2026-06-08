@@ -83,7 +83,7 @@ Owns capsule format, retail signed payloads, QR packet export/import, trust-stor
 
 ### aicx repo
 
-Owns archive format, adaptive compression, sidecar generation, retail knowledge pack profile, SKU/UPC indexes, ScoutAI/product context sidecars, and AegisQR handoff metadata.
+Owns archive format, adaptive compression, sidecar generation, retail knowledge pack profile, SKU/UPC indexes, AegisAI/product context sidecars, and AegisQR handoff metadata.
 
 ### aegisqr-suite repo
 

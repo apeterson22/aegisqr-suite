@@ -6,7 +6,7 @@ Create a production-grade cross-repository scenario test harness that validates 
 
 The harness must prove that:
 
-- AICX can build deterministic retail knowledge packs with sidecar metadata, SKU indexes, ScoutAI context, and digest exports.
+- AICX can build deterministic retail knowledge packs with sidecar metadata, SKU indexes, AegisAI context, and digest exports.
 - AegisQR can ingest that metadata, populate AgentIndex, create signed HTTPS retail QR links, wrap AICX archives into secure capsules, export/import QR packet sets, verify signatures and digests, decrypt/unpack safely, and fail closed under tampering or policy violations.
 
 All end-to-end tests must be black-box scenario tests using `subprocess` against release binaries, not internal mocks.
@@ -22,7 +22,7 @@ All end-to-end tests must be black-box scenario tests using `subprocess` against
 
 - [x] Customer retail QR scan validates HTTPS URL, `p=` payload, SKU/store/campaign, signature, expiration, and fallback URL.
 - [x] Associate retail QR scan validates role routing, signature, and app-side role authorization.
-- [x] AICX retail knowledge pack creates archive, sidecar, SKU index, ScoutAI context, and verification metadata.
+- [x] AICX retail knowledge pack creates archive, sidecar, SKU index, AegisAI context, and verification metadata.
 - [x] AICX wrapped by AegisQR populates AgentIndex and restores the exact original `.aicx` archive.
 - [x] QR packet export/import reconstructs the capsule byte-for-byte or hash-for-hash.
 - [x] Tampering with retail URL, `.aqr` capsule, QR packet, or `.aicx` archive fails closed.

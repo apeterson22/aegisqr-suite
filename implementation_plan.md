@@ -40,7 +40,7 @@ During capsule packing, AegisQR will:
    - `entrypoint_candidate` (first matching from `entrypoint_candidates`)
    - `query_hints`
    - `sku_index_digest` (if present)
-   - `scoutai_context_digest` (if present)
+   - `aegisai_context_digest` (if present)
    - Recommended AegisQR profile (if present)
 
 ### Local Developer Autodiscovery
@@ -74,7 +74,7 @@ https://aegisqr.app/qr/product?p=<base64url_signed_payload>
 
 - **Commodity Scanner Compatibility:** Standard phone cameras and generic QR scanner apps must decode the payload directly to this URL, allowing them to open the web fallback in a browser if the app is not installed, or open the app via Universal Links / App Links.
 - **Raw JSON/CBOR Payloads:** Allowed only for internal, native AegisQR scanning applications (e.g., store device inventory scanners) or offline administration.
-- **Secondary URI Schemes:** Schemes such as `aegisqr://scoutai/product?p=...` are supported only as secondary options for internal associate-only tasks.
+- **Secondary URI Schemes:** Schemes such as `aegisqr://aegisai/product?p=...` are supported only as secondary options for internal associate-only tasks.
 
 ---
 
@@ -205,7 +205,7 @@ enterprise-scenarios/
   fixtures/
     retail_catalog/
     store_0452/
-    scoutai_prompts/
+    aegisai_prompts/
     planograms/
   tmp/
   reports/

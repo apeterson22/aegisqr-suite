@@ -13,7 +13,7 @@ enterprise-scenarios/
   fixtures/
     retail_catalog/
     store_0452/
-    scoutai_prompts/
+    aegisai_prompts/
     planograms/
   reports/
 ```

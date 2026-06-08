@@ -64,7 +64,7 @@ The payload is:
 p = base64url(cbor(SignedRetailPayload))
 ```
 
-The signed payload contains minimal non-sensitive routing context only. Full product knowledge, videos, documents, prompts, and ScoutAI context belong in backend services, app cache, or AICX knowledge packs.
+The signed payload contains minimal non-sensitive routing context only. Full product knowledge, videos, documents, prompts, and AegisAI context belong in backend services, app cache, or AICX knowledge packs.
 
 ## Tooling installed in the environment
 

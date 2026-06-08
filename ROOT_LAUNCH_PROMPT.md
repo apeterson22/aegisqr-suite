@@ -15,7 +15,7 @@ Read these files first and use them as persistent context:
 The workspace contains:
 
 - AegisQR/ for secure capsules, signed retail QR links, QR packet transport, AgentIndex, and AICX sidecar ingestion.
-- aicx/ for deterministic adaptive archives, retail knowledge packs, sidecars, SKU indexes, ScoutAI context, and safe extraction.
+- aicx/ for deterministic adaptive archives, retail knowledge packs, sidecars, SKU indexes, AegisAI context, and safe extraction.
 - enterprise-scenarios/ for black-box scenario tests using the real compiled binaries from both repos.
 
 When assigning or executing work, choose exactly one goal area unless the task explicitly requires cross-repo integration:

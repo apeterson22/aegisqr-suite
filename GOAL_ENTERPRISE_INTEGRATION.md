@@ -31,7 +31,7 @@ enterprise-scenarios/
   fixtures/
     retail_catalog/
     store_0452/
-    scoutai_prompts/
+    aegisai_prompts/
     planograms/
   tmp/
   reports/
@@ -79,7 +79,7 @@ Validate:
 - `.aicx` archive is created.
 - Sidecar is created.
 - SKU index exists.
-- ScoutAI context exists.
+- AegisAI context exists.
 - Sidecar is inspectable without extraction.
 - Archive verifies.
 
@@ -125,7 +125,7 @@ Validate:
 - No network is required.
 - Signed retail link validates with local trust store.
 - SKU resolves into local AICX knowledge pack.
-- ScoutAI/product context is found offline.
+- AegisAI/product context is found offline.
 
 ### Scenario 8: Auto-Execute Denied by Default
 

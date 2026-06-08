@@ -51,7 +51,7 @@ Deliver:
 - Retail knowledge pack profile.
 - Sidecar generation.
 - SKU/UPC index metadata.
-- ScoutAI context metadata.
+- AegisAI context metadata.
 - Archive inspection without extraction.
 - Safe selective extraction.
 - Path traversal prevention.

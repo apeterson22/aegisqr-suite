@@ -30,7 +30,7 @@ Customer scans:
 https://client.com/qr/product?p=<base64url_signed_payload>
 ```
 
-The client app/web endpoint parses `p`, validates signature, checks expiration, checks SKU/store/campaign, and routes to product/ScoutAI experience.
+The client app/web endpoint parses `p`, validates signature, checks expiration, checks SKU/store/campaign, and routes to product/AegisAI experience.
 
 ## Model 3: Offline store workflow
 

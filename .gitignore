@@ -1,6 +1,6 @@
-# Sibling repository codebases
-/AegisQR/
-/aicx/
+# Sibling repository codebases (now merged into suite)
+# /AegisQR/  -- merged
+# /aicx/     -- merged
 
 # Local Python Virtual Environments and Caches
 .venv/

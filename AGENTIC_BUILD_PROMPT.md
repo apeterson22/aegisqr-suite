@@ -29,7 +29,7 @@ Adaptive Compression – Support multiple codecs (none, gzip, xz/lzma, zstd, lz4
 Classification & Transforms – Implement heuristic classification for JSON, YAML, XML, TOML, Markdown, text, source code, logs, CSV, binary, compressed, and unknown. Provide safe transforms (JSON canonicalization, line-ending normalization, etc.) and allow for future advanced transforms.
 Sidecar Metadata – Generate an agent‑readable sidecar with file summaries, types, token estimates, entrypoint candidates, dependency hints, risk hints, extraction map, and (for retail) product indexes (SKU/UPC/category). This sidecar must be inspectable without full extraction.
 Selective Extraction – Provide APIs to list contents and extract individual files or categories by path, SKU, or prefix without unpacking the entire archive.
-Retail Knowledge Pack Mode – Implement a retail-knowledge-pack profile that packages product catalogs, feeding guides, SDS documents, training content, planogram data, and ScoutAI prompts. Include SKU, UPC, store, aisle, bay, category, and digest metadata in the sidecar.
+Retail Knowledge Pack Mode – Implement a retail-knowledge-pack profile that packages product catalogs, feeding guides, SDS documents, training content, planogram data, and AegisAI prompts. Include SKU, UPC, store, aisle, bay, category, and digest metadata in the sidecar.
 Secure Compression Profile – Provide a secure profile that avoids compressing secret‑like files (e.g., .env, private keys) and emits risk hints instead.
 Handoff to AegisQR – Export digest and sidecar metadata required by AegisQR so that the capsule can embed the sidecar reference and ensure integrity verification.
 Implementation Notes
