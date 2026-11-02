@@ -39,7 +39,7 @@ The current prototype is a good research seed, but the production direction shou
 AICX should be reusable by many systems, not only QR transport:
 
 - AegisQR
-- STAICS/Solomon agents
+- Autonomous AI agents and swarms
 - local LLM archives
 - RAG stores
 - model artifact packaging

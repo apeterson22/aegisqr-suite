@@ -19,7 +19,7 @@ This suite provides a comprehensive, CLI-first, air-gapped cryptographic trust a
 5. [Quick Start](#quick-start)
 6. [CLI Reference](#cli-reference)
 7. [Use Cases](#use-cases)
-8. [Integration with OpenClaw-Solomon](#integration-with-openclaw-solomon)
+8. [Integration with Enterprise AI Gateways & Agent Swarms](#integration-with-enterprise-ai-gateways--agent-swarms)
 9. [Enterprise Licensing](#enterprise-licensing)
 10. [Development](#development)
 11. [Troubleshooting](#troubleshooting)
@@ -81,7 +81,7 @@ aegisqr-suite/
 │   └── uninstall.sh               # Clean removal
 │
 ├── docs/
-│   ├── integration/               # OpenClaw-Solomon integration plan
+│   ├── integration/               # Enterprise integration guides
 │   └── stage2/                    # Productization guides
 │
 ├── enterprise-scenarios/          # Black-box integration tests
@@ -395,35 +395,36 @@ aegisqr license show --json
 
 ---
 
-## Integration with OpenClaw-Solomon
+## Integration with Enterprise AI Gateways & Agent Swarms
 
-AegisQR Suite integrates with [OpenClaw-Solomon](https://github.com/openclaw/openclaw) to provide enterprise-grade security for AI agent deployments.
+AegisQR Suite provides enterprise-grade cryptographic security, offline data transport, and tamper-evident packaging for autonomous AI agent gateways and multi-agent swarms.
 
 ### Integration Points
 
-| Capability | OpenClaw Component | AegisQR Role |
-|------------|-------------------|--------------|
-| **Model Artifact Distribution** | `extensions/memory-snn-lnn/` | Pack, sign, and verify SNN-LNN model weights for edge deployment |
-| **Memory Compression** | `src/infra/memory-archiver.ts` | AICX deterministic compression for session transcripts |
-| **Cross-Provider Session Backup** | `src/config/sessions/cross-provider-memory.ts` | Encrypted capsule backup/restore across provider switches |
-| **Air-Gapped Updates** | `openclaw airgap export/import` | QR packet stream delivery to disconnected environments |
-| **Audit Trail** | `src/infra/audit/` | Signed, tamper-evident audit log packaging |
+| Capability | AI Gateway Component | AegisQR Role |
+|------------|---------------------|--------------|
+| **Model Artifact Distribution** | Model Weights & LoRA Adapters | Pack, sign, and verify model weights for edge deployment |
+| **Context Compression** | Agent Memory Archiver | AICX deterministic compression for session transcripts & trajectories |
+| **Cross-Provider Session Backup** | Multi-Provider Session Memory | Encrypted capsule backup/restore across provider switches |
+| **Air-Gapped Agent Updates** | Disconnected Node Synchronization | QR packet stream delivery to offline/air-gapped environments |
+| **Audit Trail & Provenance** | Immutable Audit Engine | Signed, tamper-evident audit log packaging and approval tokens |
+| **Model Context Protocol (MCP)** | JSON-RPC 2.0 stdio Server | 15 autonomous tools for verification, packing, and custody transfer |
 
 ### Deployment Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                  OpenClaw-Solomon Gateway                │
+│               Enterprise AI Agent Gateway               │
 │                                                         │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
-│  │ memory-snn-lnn│  │ cross-provider│  │ model-quota │  │
-│  │ extension     │  │ session memory│  │ tracker     │  │
+│  │ Memory & RAG │  │ Cross-Provider│  │ Tool Quota   │  │
+│  │ Extensions   │  │ Session Store│  │ & Policy Mgr │  │
 │  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  │
 │         │                  │                  │         │
 │         └──────────────────┼──────────────────┘         │
 │                            │                            │
 │                   ┌────────┴────────┐                   │
-│                   │  AegisQR        │                   │
+│                   │  AegisQR / MCP  │                   │
 │                   │  Integration    │                   │
 │                   │  Layer          │                   │
 │                   └────────┬────────┘                   │
@@ -443,11 +444,11 @@ AegisQR Suite integrates with [OpenClaw-Solomon](https://github.com/openclaw/ope
               │                    │
               v                    v
        Edge Devices          Local Storage
-       (Jetson Orin,         (~/.openclaw/aegisqr/)
+       (Jetson Orin,         (~/.aegisqr/vault/)
         Air-gapped)
 ```
 
-### Installation for OpenClaw-Solomon
+### Installation for Enterprise Gateways
 
 ```bash
 # 1. Install AegisQR Suite binaries
@@ -457,11 +458,11 @@ cd /path/to/aegisqr-suite && ./scripts/install.sh
 aegisqr-cli --help
 aicx-cli --help
 
-# 3. Generate models.json with AegisQR models
-python3 ~/.hermes/scripts/regenerate_models.py
-
-# 4. Restart OpenClaw gateway
-openclaw gateway restart
+# 3. Configure Model Context Protocol (MCP) in your agent environment
+# Add to your agent configuration:
+# "aegisqr": {
+#   "command": "aegisqr-mcp"
+# }
 ```
 
 ---
