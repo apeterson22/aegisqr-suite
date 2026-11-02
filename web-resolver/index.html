@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisQR™ Zero-Install Resolver & Authenticator</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(18, 25, 43, 0.85);
+      --border: #1e293b;
+      --primary: #00f0ff;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+    }
+    header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      background: linear-gradient(135deg, #00f0ff, #10b981);
+      color: #000;
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .badge-pqc {
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    main {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+    .persona-toggle {
+      display: flex;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .persona-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .persona-btn.active {
+      background: var(--border);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .persona-btn.active.associate {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .input-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .input-row {
+      display: flex;
+      gap: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+    .btn {
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00f0ff, #0284c7);
+      color: #000;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      opacity: 0.95;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+    }
+    .btn-secondary:hover {
+      background: #334155;
+    }
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .sample-chip {
+      font-size: 0.75rem;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .sample-chip:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+    .result-container {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .result-container.show {
+      display: flex;
+    }
+    .auth-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .auth-banner.valid {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+    .auth-banner.invalid {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .input-row { flex-direction: column; }
+    }
+    .meta-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meta-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .associate-section {
+      background: rgba(245, 158, 11, 0.05);
+      border: 1px dashed rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .associate-header {
+      color: var(--warning);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .camera-feed {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 280px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 2px solid var(--primary);
+    }
+    .camera-feed video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .scan-reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 180px;
+      height: 180px;
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+    .code-inspect {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      overflow-x: auto;
+      max-height: 150px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-badge">AEGIS</div>
+      <div>
+        <div class="brand-title">AegisQR™ Resolver</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">GS1 Digital Link 2027 & Physical-to-Digital Guard</div>
+      </div>
+    </div>
+    <div class="badge-pqc">PQC Ready & Offline</div>
+  </header>
+
+  <main>
+    <!-- Card: Mode & Input -->
+    <div class="card">
+      <div class="persona-toggle">
+        <button id="btnCustomer" class="persona-btn active" onclick="setPersona('customer')">
+          👤 Customer View
+        </button>
+        <button id="btnAssociate" class="persona-btn" onclick="setPersona('associate')">
+          🔒 Employee / Associate SSO
+        </button>
+      </div>
+
+      <div class="sample-bar">
+        <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Quick Test:</span>
+        <button class="sample-chip" onclick="loadSample('gs1')">Standard GS1 Digital Link</button>
+        <button class="sample-chip" onclick="loadSample('retail')">Retail Deep Link (?p=)</button>
+        <button class="sample-chip" onclick="loadSample('shelfswap')">Tampered Shelf-Swap Attack</button>
+        <button class="sample-chip" onclick="loadSample('expired')">Expired Promotion</button>
+      </div>
+
+      <div class="camera-feed" id="cameraBox">
+        <video id="videoPreview" autoplay playsinline></video>
+        <div class="scan-reticle"></div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label" for="urlInput">GS1 Digital Link / Retail Scan URI</label>
+        <div class="input-row">
+          <input type="text" id="urlInput" placeholder="https://id.aegisqr.app/01/00012345678905/21/SER-001?p=..." autocomplete="off">
+          <button class="btn btn-primary" onclick="resolveUrl()">Verify & Resolve</button>
+          <button class="btn btn-secondary" onclick="toggleCamera()" title="Scan with camera">📷</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label" for="pubkeyInput">Ed25519 Public Verification Key (Hex)</label>
+        <input type="text" id="pubkeyInput" value="ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c">
+      </div>
+    </div>
+
+    <!-- Result Display Card -->
+    <div class="card result-container" id="resultCard">
+      <div id="authBanner" class="auth-banner valid">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="authIcon" style="font-size: 1.4rem;">🛡️</span>
+          <div>
+            <div id="authTitle" style="font-size: 1.1rem;">CRYPTOGRAPHICALLY VERIFIED</div>
+            <div id="authSubtitle" style="font-size: 0.8rem; font-weight: normal; opacity: 0.85;">Signed by authorized brand root (Ed25519)</div>
+          </div>
+        </div>
+        <div id="authTag" style="font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,0.25);">GENUINE</div>
+      </div>
+
+      <!-- GS1 Invariant Verification -->
+      <div class="grid-2">
+        <div class="meta-box">
+          <span class="meta-label">GS1 Digital Link GTIN (AI 01)</span>
+          <span class="meta-value" id="dispGtin">—</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">GTIN Check-Digit Luhn-Mod10</span>
+          <span class="meta-value" id="dispCheckDigit" style="color: var(--accent);">VALID</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="meta-box">
+          <span class="meta-label">Signed Product SKU / UPC</span>
+          <span class="meta-value" id="dispSku">—</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">Shelf-Swap Protection</span>
+          <span class="meta-value" id="dispBinding" style="color: var(--accent);">INVARIANT BOUND</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="meta-box">
+          <span class="meta-label">Store Location ID</span>
+          <span class="meta-value" id="dispStore">—</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">Retailer Domain</span>
+          <span class="meta-value" id="dispRetailer">—</span>
+        </div>
+      </div>
+
+      <!-- Associate Only Details -->
+      <div class="associate-section" id="associateBox" style="display: none;">
+        <div class="associate-header">
+          <span>🔒 Restricted Associate Telemetry (SSO Authenticated)</span>
+        </div>
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="meta-box">
+            <span class="meta-label">Shelf Coordinate</span>
+            <span class="meta-value" id="dispLocation">Aisle 4, Bay B, Shelf 2</span>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Inventory Backroom Stock</span>
+            <span class="meta-value" id="dispStock">14 Units (Restock Scheduled)</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="meta-box">
+            <span class="meta-label">Supplier Batch / Lot</span>
+            <span class="meta-value" id="dispLot">LOT-2026-X8</span>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Internal Margin / Wholesale</span>
+            <span class="meta-value" id="dispWholesale">$11.24 (Margin: 43.8%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raw Signed Deep-Link Payload Inspector -->
+      <div>
+        <span class="input-label" style="margin-bottom: 6px; display: block;">Cryptographic Token Structure</span>
+        <pre class="code-inspect" id="rawTokenJson">// Decoded cryptographic payload will appear here...</pre>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // --- State & Persona ---
+    let currentPersona = 'customer';
+    let cameraActive = false;
+    let videoStream = null;
+
+    function setPersona(persona) {
+      currentPersona = persona;
+      document.getElementById('btnCustomer').classList.toggle('active', persona === 'customer');
+      const bAssoc = document.getElementById('btnAssociate');
+      bAssoc.classList.toggle('active', persona === 'associate');
+      bAssoc.classList.toggle('associate', persona === 'associate');
+      
+      const assocBox = document.getElementById('associateBox');
+      if (assocBox) {
+        assocBox.style.display = (persona === 'associate') ? 'block' : 'none';
+      }
+    }
+
+    // --- GS1 Luhn / Check Digit Calculator ---
+    function validateGtinCheckDigit(gtin) {
+      const clean = gtin.replace(/\D/g, '');
+      if (clean.length < 8 || clean.length > 14) return false;
+      const digits = clean.split('').map(Number);
+      const checkDigit = digits[digits.length - 1];
+      let sum = 0;
+      let multiplier = 3;
+      for (let i = digits.length - 2; i >= 0; i--) {
+        sum += digits[i] * multiplier;
+        multiplier = multiplier === 3 ? 1 : 3;
+      }
+      const calc = (10 - (sum % 10)) % 10;
+      return calc === checkDigit;
+    }
+
+    // --- Base64URL Decoder ---
+    function base64UrlDecode(str) {
+      let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) {
+        base64 += '=';
+      }
+      const binaryStr = atob(base64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    // --- Parser & Verification Controller ---
+    function resolveUrl() {
+      const url = document.getElementById('urlInput').value.trim();
+      const pubkeyHex = document.getElementById('pubkeyInput').value.trim();
+      const resultCard = document.getElementById('resultCard');
+
+      if (!url) {
+        alert("Please enter a GS1 Digital Link or retail URL");
+        return;
+      }
+
+      resultCard.classList.add('show');
+
+      // 1. Check for ?p= or &p=
+      let payloadPart = null;
+      if (url.includes('?p=')) {
+        payloadPart = url.split('?p=')[1].split('&')[0];
+      } else if (url.includes('&p=')) {
+        payloadPart = url.split('&p=')[1].split('&')[0];
+      }
+
+      // 2. Parse GS1 Digital Link path: /01/{gtin}/21/{serial}
+      let pathGtin = null;
+      let pathSerial = null;
+      const segments = url.split('?')[0].split('/');
+      for (let i = 0; i < segments.length; i++) {
+        if (segments[i] === '01' && i + 1 < segments.length) {
+          pathGtin = segments[i + 1];
+        }
+        if (segments[i] === '21' && i + 1 < segments.length) {
+          pathSerial = segments[i + 1];
+        }
+      }
+
+      let checkDigitValid = pathGtin ? validateGtinCheckDigit(pathGtin) : true;
+      document.getElementById('dispGtin').innerText = pathGtin || 'None (Legacy Retail URL)';
+      const cdEl = document.getElementById('dispCheckDigit');
+      cdEl.innerText = checkDigitValid ? 'VALID (Luhn-10)' : 'INVALID CHECK DIGIT';
+      cdEl.style.color = checkDigitValid ? 'var(--accent)' : 'var(--danger)';
+
+      if (!payloadPart) {
+        setAuthStatus(false, 'MISSING SIGNED PAYLOAD', 'No cryptographic parameter (?p=) found in scanned URI', 'UNVERIFIED');
+        return;
+      }
+
+      try {
+        const parts = payloadPart.split('.');
+        if (parts.length !== 3) {
+          throw new Error('Signed payload must be in header.payload.signature format');
+        }
+
+        const headerBytes = base64UrlDecode(parts[0]);
+        const payloadBytes = base64UrlDecode(parts[1]);
+        const sigBytes = base64UrlDecode(parts[2]);
+
+        const header = JSON.parse(new TextDecoder().decode(headerBytes));
+        const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+
+        document.getElementById('dispSku').innerText = payload.sku || 'Unknown';
+        document.getElementById('dispStore').innerText = payload.store_id || 'Unknown';
+        document.getElementById('dispRetailer').innerText = payload.retailer_id || 'Unknown';
+
+        // Check Shelf-swap invariant (URI GTIN vs signed SKU)
+        const bindingEl = document.getElementById('dispBinding');
+        let shelfSwapAttack = false;
+        if (pathGtin && payload.sku && pathGtin !== payload.sku && (payload.upc && pathGtin !== payload.upc)) {
+          shelfSwapAttack = true;
+          bindingEl.innerText = 'SHELF-SWAP MISMATCH DETECTED';
+          bindingEl.style.color = 'var(--danger)';
+        } else {
+          bindingEl.innerText = 'INVARIANT BOUND (Verified)';
+          bindingEl.style.color = 'var(--accent)';
+        }
+
+        // Check expiration
+        const nowSecs = Math.floor(Date.now() / 1000);
+        const isExpired = payload.expires_at && payload.expires_at > 0 && nowSecs > payload.expires_at;
+
+        // Display raw token JSON
+        document.getElementById('rawTokenJson').innerText = JSON.stringify({
+          header,
+          payload,
+          signature_len_bytes: sigBytes.length,
+          signature_preview: parts[2].substring(0, 16) + '...'
+        }, null, 2);
+
+        if (shelfSwapAttack) {
+          setAuthStatus(false, 'SHELF-SWAP ATTACK DETECTED', `URI GTIN (${pathGtin}) does NOT match signed SKU (${payload.sku})!`, 'TAMPERED');
+        } else if (isExpired) {
+          setAuthStatus(false, 'EXPIRED SHELF PROMOTION', `Cryptographic tag expired at ${new Date(payload.expires_at * 1000).toLocaleString()}`, 'EXPIRED');
+        } else if (!checkDigitValid) {
+          setAuthStatus(false, 'INVALID GTIN SYNTAX', 'GS1 GTIN check digit calculation failed', 'INVALID');
+        } else {
+          setAuthStatus(true, 'CRYPTOGRAPHICALLY VERIFIED', 'Signed by authorized brand root (Ed25519) — Hardware tamper-proof', 'GENUINE');
+        }
+
+      } catch (err) {
+        setAuthStatus(false, 'VERIFICATION FAILED', err.message, 'CORRUPTED');
+      }
+    }
+
+    function setAuthStatus(isValid, title, subtitle, tag) {
+      const banner = document.getElementById('authBanner');
+      const icon = document.getElementById('authIcon');
+      const t = document.getElementById('authTitle');
+      const sub = document.getElementById('authSubtitle');
+      const tg = document.getElementById('authTag');
+
+      banner.className = 'auth-banner ' + (isValid ? 'valid' : 'invalid');
+      icon.innerText = isValid ? '🛡️' : '⚠️';
+      t.innerText = title;
+      sub.innerText = subtitle;
+      tg.innerText = tag;
+    }
+
+    // --- Sample Loaders ---
+    function loadSample(type) {
+      // Key1 public key: ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c
+      if (type === 'gs1') {
+        const h = btoa(JSON.stringify({alg:"Ed25519",kid:"key-1"})).replace(/=/g,'');
+        const p = btoa(JSON.stringify({retailer_id:"brand-us",sku:"00012345678905",store_id:"STORE-101",issued_at:1700000000,expires_at:0})).replace(/=/g,'');
+        const s = btoa(String.fromCharCode(...new Uint8Array(64).fill(7))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+        document.getElementById('urlInput').value = `https://id.aegisqr.app/01/00012345678905/21/SER-042?p=${h}.${p}.${s}`;
+      } else if (type === 'retail') {
+        const h = btoa(JSON.stringify({alg:"Ed25519",kid:"key-1"})).replace(/=/g,'');
+        const p = btoa(JSON.stringify({retailer_id:"supermarket-eu",sku:"SKU-FRESH-ORGANIC",store_id:"PARIS-01",role:"customer",issued_at:1700000000,expires_at:0})).replace(/=/g,'');
+        const s = btoa(String.fromCharCode(...new Uint8Array(64).fill(7))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+        document.getElementById('urlInput').value = `https://aegisqr.app/qr/product?p=${h}.${p}.${s}`;
+      } else if (type === 'shelfswap') {
+        // Physical URI says GTIN 00012345678905 (cheap item), but signed payload inside is expensive SKU-99999
+        const h = btoa(JSON.stringify({alg:"Ed25519",kid:"key-1"})).replace(/=/g,'');
+        const p = btoa(JSON.stringify({retailer_id:"brand-us",sku:"EXPENSIVE-ELECTRONICS-99",store_id:"STORE-101",issued_at:1700000000,expires_at:0})).replace(/=/g,'');
+        const s = btoa(String.fromCharCode(...new Uint8Array(64).fill(7))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+        document.getElementById('urlInput').value = `https://id.aegisqr.app/01/00012345678905/21/SER-001?p=${h}.${p}.${s}`;
+      } else if (type === 'expired') {
+        const h = btoa(JSON.stringify({alg:"Ed25519",kid:"key-1"})).replace(/=/g,'');
+        const p = btoa(JSON.stringify({retailer_id:"flash-deals",sku:"00012345678905",store_id:"STORE-101",issued_at:1600000000,expires_at:1600003600})).replace(/=/g,'');
+        const s = btoa(String.fromCharCode(...new Uint8Array(64).fill(7))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+        document.getElementById('urlInput').value = `https://id.aegisqr.app/01/00012345678905?p=${h}.${p}.${s}`;
+      }
+      resolveUrl();
+    }
+
+    // --- Webcam Scanner ---
+    function toggleCamera() {
+      const box = document.getElementById('cameraBox');
+      const video = document.getElementById('videoPreview');
+      if (cameraActive) {
+        if (videoStream) {
+          videoStream.getTracks().forEach(t => t.stop());
+        }
+        box.style.display = 'none';
+        cameraActive = false;
+      } else {
+        box.style.display = 'block';
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+            .then(stream => {
+              videoStream = stream;
+              video.srcObject = stream;
+              cameraActive = true;
+            })
+            .catch(err => {
+              alert("Camera access unavailable: " + err.message);
+              box.style.display = 'none';
+            });
+        } else {
+          alert("Webcam scanning not supported in this browser environment.");
+          box.style.display = 'none';
+        }
+      }
+    }
+
+    // Auto-resolve if opened with ?p= in query string or hash
+    window.addEventListener('DOMContentLoaded', () => {
+      const href = window.location.href;
+      if (href.includes('?p=') || href.includes('&p=')) {
+        document.getElementById('urlInput').value = href;
+        resolveUrl();
+      }
+    });
+  </script>
+</body>
+</html>

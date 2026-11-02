@@ -848,3 +848,294 @@ def test_scenario_17_standardized_json_flag(tmp_workspace):
     assert out_json["verification"] == "succeeded"
     assert out_json["payload"]["sku"] == "1002345"
     assert out_json["payload"]["store_id"] == "store-0452"
+
+
+# ==========================================
+# Scenario 18: GS1 Digital Link 2027 Parsing & Interoperability
+# ==========================================
+def test_scenario_18_gs1_digital_link_2027(tmp_workspace):
+    url_file = os.path.join(tmp_workspace, "gs1_link.url")
+    gtin = "00012345678905"  # Valid GTIN-14 check digit (5)
+
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "pack-gs1",
+        "--domain", "https://id.brand.com",
+        "--gtin", gtin,
+        "--serial", "SER-2026-X",
+        "--lot", "LOT-77",
+        "--store-gln", "0012345000018",
+        "--retailer-id", "brand-us",
+        "--store-id", "store-101",
+        "--privkey", KEY1_PRIV,
+        "--kid", "key-1",
+        "--out", url_file
+    ])
+    assert code == 0, f"pack-gs1 failed: {err}"
+    assert "Created GS1 Digital Link at:" in out
+
+    with open(url_file, "r") as f:
+        url_content = f.read().strip()
+
+    assert url_content.startswith("https://id.brand.com/01/00012345678905/21/SER-2026-X?")
+    assert "10=LOT-77" in url_content
+    assert "414=0012345000018" in url_content
+    assert "p=" in url_content
+
+    # Cryptographically verify the GS1 Digital Link
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "verify-gs1",
+        "--url-file", url_file,
+        "--pubkey", KEY1_PUB,
+        "--kid", "key-1",
+        "--json"
+    ])
+    assert code == 0, f"verify-gs1 failed: {err}"
+    res = json.loads(out)
+    assert res["verification"] == "succeeded"
+    assert res["gs1"]["gtin"] == gtin
+    assert res["gs1"]["serial"] == "SER-2026-X"
+    assert res["gs1"]["lot"] == "LOT-77"
+    assert res["gs1"]["store_gln"] == "0012345000018"
+    assert res["gs1"]["check_digit_valid"] is True
+    assert res["gs1"]["path_gtin_matches_payload"] is True
+    assert res["retail_payload"]["retailer_id"] == "brand-us"
+
+    # Negative test: Shelf-swap attack (tampered GTIN path with authentic ?p= token)
+    query_part = url_content.split("?")[1]
+    tampered_url = f"https://id.brand.com/01/00099999999993/21/SER-2026-X?{query_part}"
+    tampered_file = os.path.join(tmp_workspace, "tampered_gs1.url")
+    with open(tampered_file, "w") as f:
+        f.write(tampered_url)
+
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "verify-gs1",
+        "--url-file", tampered_file,
+        "--pubkey", KEY1_PUB,
+        "--kid", "key-1",
+        "--json"
+    ])
+    assert code != 0, "Shelf-swap attack must be rejected!"
+    assert "does not match cryptographically signed SKU" in err
+
+
+# ==========================================
+# Scenario 19: High-Speed Continuous Scanner Stream Processing (ScanDaemon)
+# ==========================================
+def test_scenario_19_scan_daemon_continuous_stream(tmp_workspace):
+    # Prepare a stream of simulated scans
+    url_file = os.path.join(tmp_workspace, "sample_gs1.url")
+    gtin = "00012345678905"
+    run_cmd([
+        AEGISQR_BIN, "pack-gs1",
+        "--domain", "https://id.test.com",
+        "--gtin", gtin,
+        "--retailer-id", "test-retailer",
+        "--store-id", "S1",
+        "--privkey", KEY1_PRIV,
+        "--kid", "key-1",
+        "--out", url_file
+    ])
+    with open(url_file, "r") as f:
+        valid_gs1 = f.read().strip()
+
+    # Create stream file with mixed frontline inputs
+    stream_file = os.path.join(tmp_workspace, "scanner_stream.txt")
+    with open(stream_file, "w") as f:
+        f.write(f"{valid_gs1}\n")           # 1. Valid GS1 Digital Link
+        f.write("00012345678905\n")          # 2. Raw GTIN-14 barcode with valid check digit
+        f.write("012345678905\n")            # 3. Raw GTIN-12 UPC barcode with valid check digit
+        f.write("012345678909\n")            # 4. Raw barcode with INVALID check digit
+        f.write("UNKNOWN-NON-BARCODE\n")     # 5. Unrecognized barcode text
+
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "scan-daemon",
+        "--input-file", stream_file,
+        "--pubkey", KEY1_PUB,
+        "--kid", "key-1",
+        "--json"
+    ])
+    assert code == 0, f"scan-daemon failed: {err}"
+
+    lines = [line.strip() for line in out.strip().split("\n") if line.strip()]
+    events = [json.loads(line) for line in lines]
+    assert len(events) == 5
+
+    # Event 1: GS1 valid
+    assert events[0]["status"] == "valid"
+    assert events[0]["kind"] == "gs1_digital_link"
+    assert events[0]["gtin"] == gtin
+
+    # Event 2: GTIN barcode valid
+    assert events[1]["status"] == "valid"
+    assert events[1]["kind"] == "gtin_barcode"
+    assert events[1]["check_digit_valid"] is True
+
+    # Event 3: GTIN-12 valid
+    assert events[2]["status"] == "valid"
+    assert events[2]["kind"] == "gtin_barcode"
+
+    # Event 4: GTIN invalid check digit
+    assert events[3]["status"] == "invalid"
+    assert events[3]["kind"] == "gtin_barcode"
+    assert events[3]["check_digit_valid"] is False
+
+    # Event 5: Unrecognized
+    assert events[4]["status"] == "unrecognized"
+
+
+# ==========================================
+# Scenario 20: Electronic Shelf Label (ESL) Binary Micro-Packet Verification
+# ==========================================
+def test_scenario_20_esl_binary_packet(tmp_workspace):
+    esl_bin = os.path.join(tmp_workspace, "tag.bin")
+    sku = 987654321
+    price_cents = 1999  # $19.99
+
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "esl", "pack",
+        "--sku", str(sku),
+        "--retailer-id-hash", "12345",
+        "--store-id", "101",
+        "--price-cents", str(price_cents),
+        "--associate-gated",
+        "--sale-active",
+        "--privkey", KEY1_PRIV,
+        "--out", esl_bin
+    ])
+    assert code == 0, f"esl pack failed: {err}"
+    assert "Encoded ESL 89-byte packet to:" in out
+
+    # Verify exact 89-byte binary constraint for Sub-GHz / BLE radios
+    file_size = os.path.getsize(esl_bin)
+    assert file_size == 89, f"ESL packet must be exactly 89 bytes, got {file_size}"
+
+    # Verify ESL packet
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "esl", "verify",
+        "--packet-file", esl_bin,
+        "--pubkey", KEY1_PUB,
+        "--json"
+    ])
+    assert code == 0, f"esl verify failed: {err}"
+    res = json.loads(out)
+    assert res["verification"] == "succeeded"
+    assert res["esl"]["sku_numeric"] == sku
+    assert res["esl"]["store_id"] == 101
+    assert res["esl"]["price_cents"] == price_cents
+    assert res["esl"]["is_associate_gated"] is True
+    assert res["esl"]["is_sale_active"] is True
+
+    # Negative test: Tampering 1 byte in the price field
+    with open(esl_bin, "rb") as f:
+        pkt = bytearray(f.read())
+    pkt[20] ^= 0xFF  # Tamper price byte
+    tampered_bin = os.path.join(tmp_workspace, "tampered_esl.bin")
+    with open(tampered_bin, "wb") as f:
+        f.write(pkt)
+
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "esl", "verify",
+        "--packet-file", tampered_bin,
+        "--pubkey", KEY1_PUB,
+        "--json"
+    ])
+    assert code != 0, "Tampered ESL packet must fail verification!"
+    assert "signature" in err.lower()
+
+
+# ==========================================
+# Scenario 21: Autonomous Agent Custody Transfer & Non-Repudiation Handshake
+# ==========================================
+def test_scenario_21_autonomous_custody_transfer(tmp_workspace):
+    manifest_file = os.path.join(tmp_workspace, "manifest.json")
+    receipt_file = os.path.join(tmp_workspace, "receipt.json")
+    cargo_hash = hashlib.sha256(b"High Value Autonomous Cargo 2026").hexdigest()
+
+    # 1. Sender Agent (Drone) creates signed Manifest
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "custody", "create-manifest",
+        "--manifest-id", "XFER-DRONE-8801",
+        "--sender-agent", "drone-sky-01",
+        "--receiver-agent", "ground-dock-14",
+        "--capsule-id", "cap-asset-77",
+        "--hash", cargo_hash,
+        "--geofence", "37.7749,-122.4194,20m",
+        "--temp-max", "4.0",
+        "--sender-privkey", KEY1_PRIV,
+        "--out", manifest_file
+    ])
+    assert code == 0, f"create-manifest failed: {err}"
+    assert "Created Custody Manifest at:" in out
+
+    with open(manifest_file, "r") as f:
+        manifest_data = json.load(f)
+    assert manifest_data["manifest_id"] == "XFER-DRONE-8801"
+    assert manifest_data["sender_agent_id"] == "drone-sky-01"
+    assert manifest_data["receiver_agent_id"] == "ground-dock-14"
+    assert manifest_data["sender_signature"] is not None
+
+    # 2. Receiver Agent (Ground Dock) verifies manifest and signs Receipt
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "custody", "create-receipt",
+        "--receipt-id", "RCPT-DOCK-9901",
+        "--manifest-file", manifest_file,
+        "--status", "accepted",
+        "--receiver-privkey", KEY2_PRIV,
+        "--out", receipt_file
+    ])
+    assert code == 0, f"create-receipt failed: {err}"
+    assert "Created Custody Receipt at:" in out
+
+    with open(receipt_file, "r") as f:
+        receipt_data = json.load(f)
+    assert receipt_data["receipt_id"] == "RCPT-DOCK-9901"
+    assert receipt_data["manifest_id"] == "XFER-DRONE-8801"
+    assert receipt_data["status"] == "accepted"
+    assert receipt_data["verified_hash"] == cargo_hash
+    assert receipt_data["receiver_signature"] is not None
+
+    # 3. Bilateral handoff verification with non-repudiation
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "custody", "verify-handoff",
+        "--manifest-file", manifest_file,
+        "--receipt-file", receipt_file,
+        "--sender-pubkey", KEY1_PUB,
+        "--receiver-pubkey", KEY2_PUB,
+        "--json"
+    ])
+    assert code == 0, f"verify-handoff failed: {err}"
+    res = json.loads(out)
+    assert res["verification"] == "succeeded"
+    assert res["manifest_id"] == "XFER-DRONE-8801"
+    assert res["status"] == "accepted"
+
+    # Negative test: Tampering receiver status or hash
+    receipt_data["verified_hash"] = "0000000000000000000000000000000000000000000000000000000000000000"
+    tampered_receipt = os.path.join(tmp_workspace, "tampered_receipt.json")
+    with open(tampered_receipt, "w") as f:
+        json.dump(receipt_data, f)
+
+    code, out, err = run_cmd([
+        AEGISQR_BIN, "custody", "verify-handoff",
+        "--manifest-file", manifest_file,
+        "--receipt-file", tampered_receipt,
+        "--sender-pubkey", KEY1_PUB,
+        "--receiver-pubkey", KEY2_PUB,
+        "--json"
+    ])
+    assert code != 0, "Tampered receipt must be rejected!"
+
+
+# ==========================================
+# Scenario 22: Post-Quantum Hybrid Cryptographic Envelope Verification
+# ==========================================
+def test_scenario_22_pqc_hybrid_envelope():
+    # Verify that the Post-Quantum Cryptography hybrid engine in aegisqr-crypto compiles and passes test
+    cargo_bin = os.path.expanduser("~/.cargo/bin/cargo")
+    manifest_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../AegisQR/Cargo.toml"))
+    code, out, err = run_cmd([
+        cargo_bin, "test", "--manifest-path", manifest_path, "-p", "aegisqr-crypto", "--", "test_hybrid_pqc_roundtrip"
+    ])
+    assert code == 0, f"PQC hybrid cryptography tests failed: {err}"
+    assert "test pqc::tests::test_hybrid_pqc_roundtrip ... ok" in out
+
