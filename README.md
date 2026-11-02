@@ -1,578 +1,433 @@
-# AegisQR Suite: Unified Enterprise Security & AI Data Exchange
+# AegisQR Suite: Universal Physical-to-Digital Infrastructure & Secure AI Exchange
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.82+-orange.svg)](https://www.rust-lang.org/)
-[![Tests](https://img.shields.io/badge/tests-43%20passing-green.svg)](.)
+[![Scenarios](https://img.shields.io/badge/Scenarios-22%2F22%20Passing-brightgreen.svg)](enterprise-scenarios/)
+[![GS1 2027](https://img.shields.io/badge/GS1%20Sunrise-2027%20Compliant-00f0ff.svg)](docs/RETAIL_INTEGRATION_GUIDE.md)
+[![MCP](https://img.shields.io/badge/MCP-15%20Swarm%20Tools-purple.svg)](AegisQR/crates/aegisqr-mcp/)
+[![PQC](https://img.shields.io/badge/Post--Quantum-ML--DSA--65%20%7C%20Dilithium3-gold.svg)](AegisQR/crates/aegisqr-crypto/)
 
-AegisQR Suite is the productized distribution package that unifies **AegisQR** (offline-first signed QR deep-linking and encrypted capsule format) and **AICX** (adaptive intelligent compression and deterministic AI knowledge packaging).
+**AegisQR Suite** is the production-hardened, offline-first security infrastructure unifying **AegisQR** (cryptographic GS1 Digital Link 2027, ESL radio packets, encrypted capsules, and optical air-gap transport) with **AICX** (adaptive intelligent compression and deterministic AI knowledge packaging).
 
-This suite provides a comprehensive, CLI-first, air-gapped cryptographic trust anchor for securely packaging, verifying, transferring, and auditing AI model artifacts, agent sessions, configurations, and autonomous AI agent tasks.
+It transitions the physical-to-digital world from dumb, insecure 1D barcodes into tamper-evident, dual-persona cryptographic 2D interfaces—ready for major brick-and-mortar + online retailers, autonomous logistics swarms, and third-party AI agent harnesses.
 
 ---
 
 ## 📖 Table of Contents
 
-1. [What Is AegisQR Suite?](#what-is-aegisqr-suite)
+1. [Executive Summary & Core Paradigm Shift](#executive-summary--core-paradigm-shift)
 2. [Repository Architecture](#repository-architecture)
-3. [Core Security Model](#core-security-model)
-4. [Installation](#installation)
+3. [Zero-Trust Security & Cryptographic Model](#zero-trust-security--cryptographic-model)
+4. [Installation & Setup](#installation--setup)
 5. [Quick Start](#quick-start)
-6. [CLI Reference](#cli-reference)
-7. [Use Cases](#use-cases)
-8. [Integration with Enterprise AI Gateways & Agent Swarms](#integration-with-enterprise-ai-gateways--agent-swarms)
-9. [Enterprise Licensing](#enterprise-licensing)
-10. [Development](#development)
-11. [Troubleshooting](#troubleshooting)
+6. [CLI Command Reference](#cli-command-reference)
+7. [Omnichannel Retailer Deployment Guide](#omnichannel-retailer-deployment-guide)
+8. [Third-Party Agent Harness & Multi-Agent Swarm Support](#third-party-agent-harness--multi-agent-swarm-support)
+9. [Autonomous Logistics & Custody Transfer (A2A)](#autonomous-logistics--custody-transfer-a2a)
+10. [Enterprise Licensing & Seat Management](#enterprise-licensing--seat-management)
+11. [Verification & Scenario Test Suite (22/22 Pass)](#verification--scenario-test-suite-2222-pass)
+12. [Troubleshooting & Support](#troubleshooting--support)
 
 ---
 
-## What Is AegisQR Suite?
+## 1. Executive Summary & Core Paradigm Shift
 
-AegisQR Suite is an **offline-first, zero-trust security platform** for the AI age. It provides mathematically auditable data integrity, encrypted transport, and cryptographic role-based access control — all without any network connectivity or phone-home telemetry.
+By **2027 (GS1 Sunrise 2027)**, the global retail sector will replace 1D UPC/EAN barcodes with 2D QR codes powered by the GS1 Digital Link standard.
 
-### The Three Layers
+```mermaid
+flowchart LR
+    subgraph Legacy["Legacy 1D Barcodes"]
+        L1["12-13 Raw Digits"] --> L2["No Signatures / Zero Encryption"]
+        L2 --> L3["Ticket-Switching Shrinkage"]
+        L3 --> L4["Dumb: No Digital Integration"]
+    end
 
-| Layer | Project | Language | Purpose |
-|-------|---------|----------|---------|
-| **Capsule Security** | AegisQR | Rust | Encrypted (XChaCha20-Poly1305), signed (Ed25519), compressed (.aqr capsules) |
-| **Compression & Packaging** | AICX | Rust + Python | Deterministic archives with BLAKE3 manifests and AegisAI sidecars |
-| **Unified Distribution** | aegisqr-suite | Shell + CBOR | Installer, licensing, integration tests, QR transport |
+    subgraph AegisQR["AegisQR GS1 2027 Infrastructure"]
+        A1["GS1 Standard URI: /01/{gtin}?p={token}"] --> A2["Ed25519 + PQC Dilithium3 Proof"]
+        A2 --> A3["Dual-Persona: 1 Tag Serves Shopper & Staff"]
+        A3 --> A4["Invariant GTIN=SKU Prevents Theft"]
+        A4 --> A5["89-Byte ESL Packets for E-Ink Displays"]
+    end
+```
 
-### Core Capabilities
-
-- **Encrypted Capsules** — XChaCha20-Poly1305 AEAD with Argon2id key derivation
-- **Digital Signatures** — Ed25519 covering header, policy, payload hash, chunk table
-- **Deterministic Archives** — BLAKE3-verifiable AICX packaging with compression
-- **QR Air-Gap Transport** — Split capsules into scannable QR packet streams
-- **AegisAI Sidecar Autodiscovery** — Risk classification before decryption (fail-closed)
-- **Cross-Platform** — Linux (x86_64, ARM64), macOS, Windows via WSL
-- **Zero Telemetry** — 100% offline operation, no phone-home, no tracking
+### Key Innovations
+* **Zero App Install for Consumers**: Scanning a shelf tag opens Safari/Chrome. The client-side resolver validates the cryptographic proof in `<2ms`, cross-checks the GTIN against the signed SKU, and renders product reviews, allergens, and 1-click checkout.
+* **Shrinkage & Ticket-Switching Defense**: Cashier and self-checkout scanners verify the **GS1 Invariant** in real time (`Path GTIN == Signed SKU`), immediately freezing fraudulent scans if someone swaps a $0.99 sticker onto a $249 tool.
+* **Dual-Persona Unified Tagging**: The exact same physical tag renders customer marketing for shoppers, but when scanned by an authenticated employee device (Zebra/Honeywell handheld or mobile app with Okta/Entra ID SSO), it displays backroom inventory, planograms, wholesale margins, and supplier lots.
+* **Hardware Electronic Shelf Labels (ESL)**: Compact 89-byte binary packets (`pack-esl`) broadcast over BLE extended advertisements and Sub-GHz (915MHz/868MHz) radios to e-ink displays, preventing RF price hijacking.
+* **Third-Party Agent Harness Ready**: 15 tools exposed over the Model Context Protocol (MCP) JSON-RPC standard enable autonomous inventory, reordering, and auditing swarms across Claude Desktop, Cursor, Antigravity, LangChain, AutoGen, and CrewAI.
 
 ---
 
-## Repository Architecture
+## 2. Repository Architecture
 
 ```
 aegisqr-suite/
-├── aicx/                          # AICX — Adaptive Intelligent Compression eXchange
+├── AegisQR/                           # AegisQR Rust Workspace (14 Crates)
 │   ├── crates/
-│   │   ├── aicx-core/             # Archive engine: pack, unpack, verify, digest
-│   │   └── aicx-cli/              # Rust CLI binary
-│   ├── bindings/
-│   │   └── python/                # PyO3 native bindings (maturin)
-│   └── aicx/                      # Python compatibility shim
+│   │   ├── aegisqr-core/              # GS1 2027, ESL, A2A custody, capsule engine
+│   │   ├── aegisqr-cli/               # Production CLI binary (pack-gs1, scan-daemon, etc.)
+│   │   ├── aegisqr-mcp/               # Model Context Protocol stdio server (15 tools)
+│   │   ├── aegisqr-crypto/            # Ed25519, XChaCha20-Poly1305, Argon2id, PQC
+│   │   ├── aegisqr-qr/                # High-density QR generation & scanning
+│   │   ├── aegisqr-recovery/          # Reed-Solomon erasure error correction
+│   │   └── ...
+│   └── Cargo.toml                     # Workspace root
 │
-├── AegisQR/                       # AegisQR — Encrypted Capsule Format
+├── aicx/                              # AICX — Adaptive Intelligent Compression eXchange
 │   ├── crates/
-│   │   ├── aegisqr-core/          # Core: encrypt, sign, pack, verify, QR
-│   │   ├── aegisqr-crypto/        # Cryptographic primitives
-│   │   ├── aegisqr-cli/           # Rust CLI binary
-│   │   ├── aegisqr-agent/         # AegisAI sidecar + provenance
-│   │   ├── aegisqr-audit/         # Audit trail + approval tokens
-│   │   ├── aegisqr-policy/        # Enterprise policy enforcement
-│   │   ├── aegisqr-qr/            # QR packet encoding/decoding
-│   │   ├── aegisqr-recovery/      # Reed-Solomon recovery
-│   │   └── aegisqr-encoding/      # CBOR serialization
-│   └── tests/                     # Integration + property tests
+│   │   ├── aicx-core/                 # Deterministic packaging, BLAKE3 chunking, TOON
+│   │   └── aicx-cli/                  # AICX CLI binary
+│   └── Cargo.toml
+│
+├── web-resolver/                      # Zero-Install E-Commerce & PWA Resolver
+│   └── index.html                     # Client-side Ed25519 + GS1 invariant validator
+│
+├── docs/                              # Production Integration Manuals
+│   ├── RETAIL_INTEGRATION_GUIDE.md    # End-to-end omnichannel retail architecture
+│   └── stage2/                        # Productization & licensing documentation
+│
+├── enterprise-scenarios/              # 22 Production Black-Box Integration Tests
+│   ├── scenario_tests.py              # Automated pytest scenario test harness
+│   └── run_all.sh                     # Automated runner script
 │
 ├── scripts/
-│   ├── install.sh                 # Unified installer
-│   ├── verify-install.sh          # Post-install sanity check
-│   └── uninstall.sh               # Clean removal
+│   ├── install.sh                     # Unified Linux / macOS installer
+│   └── verify-install.sh              # Post-installation verification
 │
-├── docs/
-│   ├── integration/               # Enterprise integration guides
-│   └── stage2/                    # Productization guides
-│
-├── enterprise-scenarios/          # Black-box integration tests
-├── LICENSE                        # Apache 2.0
-└── README.md                      # This file
+├── LICENSE                            # Apache 2.0
+└── README.md                          # This file
 ```
 
 ---
 
-## Core Security Model
+## 3. Zero-Trust Security & Cryptographic Model
 
-### Cryptographic Primitives
+AegisQR operates on strict zero-trust invariants:
+1. **Scan ≠ Exec**: Reading or parsing a QR code or capsule never executes shell commands.
+2. **Decrypt ≠ Exec**: Decrypting payloads stages files to disk; it never invokes `exec`.
+3. **Mandatory Executable Quarantining**: Executable formats (`.sh`, `.exe`, `.bat`, `.py`, `.elf`, `.so`, `.wasm`) are quarantined into an isolated `quarantine/` folder on restore.
+4. **Path Traversal & Symlinks Blocked**: Absolute paths, directory escapes (`../`), and symlink attacks are rejected on pack and restore.
+5. **Zero Telemetry & Offline-First**: 100% of signature checks, license validation, and data packaging occur completely offline.
 
-| Operation | Algorithm | Purpose |
-|-----------|-----------|---------|
-| Encryption | XChaCha20-Poly1305 | Authenticated encryption of capsule payloads |
-| Key Derivation | Argon2id | Passphrase → encryption key (memory-hard) |
-| Signing | Ed25519 | Capsule integrity + sender authentication |
-| Hashing | BLAKE3 | Content addressing, manifest digests |
-| Compression | zstd (levels 1-9) | Configurable compression before encryption |
-
-### Fail-Closed Defaults
-
-Every AegisQR capsule enforces these defaults immutably:
-
-- `auto_execute_default: false` — Payloads are NEVER auto-executed
-- `requires_signature: true` — Every capsule must be signed
-- `requires_policy: true` — Every capsule carries an embedded policy block
-- `quarantine_executables: true` — `.sh`, `.py`, `.exe`, `.dll`, etc. are quarantined on restore
-- Path traversal and symlink attacks are blocked at restore time
-- `native_execution_allowed: false` — Requires sandbox/container for execution
-
-### Capsule Format (AQR1)
-
-```
-┌─────────────────────────────────────────────┐
-│  Public Header (plaintext, inspectable)     │
-│  magic: "AQR1" | version | bundle_id        │
-│  payload_type | chunk_count | encrypted     │
-│  auto_execute_default: false                │
-├─────────────────────────────────────────────┤
-│  Section Table (encrypted sections map)     │
-├─────────────────────────────────────────────┤
-│  Policy Block (ClientPolicy)                │
-│  trusted_signers | allowed_runtimes         │
-│  max_risk_level | quarantine_executables    │
-├─────────────────────────────────────────────┤
-│  Agent Index (AegisAI sidecar metadata)     │
-│  risk_level | entrypoint_candidate          │
-│  aicx_sidecar | query_hints                 │
-├─────────────────────────────────────────────┤
-│  Payload Section (encrypted + compressed)   │
-│  salt | nonce | ciphertext                  │
-│  kdf: argon2id | cipher: xchacha20poly1305  │
-├─────────────────────────────────────────────┤
-│  Signature Block (Ed25519)                  │
-│  signer_id | public_key | signature         │
-├─────────────────────────────────────────────┤
-│  Chunk Table (per-chunk integrity hashes)   │
-├─────────────────────────────────────────────┤
-│  Audit Log (append-only)                    │
-│  Approval Tokens (signed endorsements)      │
-└─────────────────────────────────────────────┘
-```
+| Operation | Algorithm | Security Level / Standard |
+| :--- | :--- | :--- |
+| **Payload Encryption** | XChaCha20-Poly1305 | 256-bit AEAD with 192-bit extended nonces |
+| **Key Derivation** | Argon2id | Memory-hard password hashing (RFC 9106) |
+| **Digital Signatures** | Ed25519 (EdDSA) | High-speed Edwards-curve signatures (RFC 8032) |
+| **Post-Quantum Hybrid (PQC)** | ML-DSA-65 (Dilithium3) | NIST FIPS 204 Post-Quantum Digital Signature Standard |
+| **Cryptographic Hashing** | BLAKE3 | 256-bit tree hashing with SIMD acceleration |
+| **Error Correction** | Reed-Solomon | Configurable erasure coding for physical tags |
 
 ---
 
-## Installation
+## 4. Installation & Setup
 
 ### Prerequisites
+* Rust 1.82+ (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
+* Python 3.10+ (for scenario testing)
+* C toolchain (`build-essential` on Ubuntu/Debian, `Xcode CLI` on macOS)
 
-- **Rust** 1.82+ (for building from source): `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
-- **Python** 3.10+ (for AICX Python bindings)
-- **maturin** (for Python extension): `pip install maturin`
-
-### Option 1: Unified Installer (Recommended)
-
+### Build Everything
 ```bash
-# Clone the suite
+# Clone repository
 git clone https://github.com/apeterson22/aegisqr-suite.git
 cd aegisqr-suite
 
-# Run the unified installer (auto-detects permissions)
+# Run automated installer
 ./scripts/install.sh
 
-# Verify installation
-./scripts/verify-install.sh
-```
-
-The installer places binaries in `~/.local/bin/` (or `/usr/local/bin/` with root):
-
-```bash
-which aicx-cli    # → ~/.local/bin/aicx-cli
-which aegisqr-cli # → ~/.local/bin/aegisqr-cli
-```
-
-### Option 2: Build from Source
-
-```bash
-# Build AICX CLI
-cd aicx && cargo install --path crates/aicx-cli
-
-# Build AegisQR CLI
-cd AegisQR && cargo install --path crates/aegisqr-cli
-
-# Build Python bindings (optional)
-cd aicx/bindings/python && maturin develop
-```
-
-### Option 3: Docker
-
-```bash
-docker build -t aegisqr-suite -f Dockerfile .
-docker run --rm aegisqr-suite aicx-cli --help
-docker run --rm aegisqr-suite aegisqr-cli --help
-```
-
-### Uninstall
-
-```bash
-cd aegisqr-suite && ./scripts/uninstall.sh
+# Verify CLI binaries are installed
+aegisqr-cli --version
+aicx-cli --version
 ```
 
 ---
 
-## Quick Start
+## 5. Quick Start
 
-### Scenario 1: Secure File Packaging
-
+### 1. Generate a GS1 Digital Link 2027 Shelf Tag
 ```bash
-# Create a test file
-echo "Sensitive configuration data" > config.txt
-
-# Package with AICX (deterministic archive)
-aicx pack config.txt --out config.aicx --hash blake3
-aicx inspect config.aicx
-
-# Seal with AegisQR (encrypted + signed capsule)
-echo "my-secure-passphrase" | aegisqr pack config.txt \
-  --out config.aqr \
-  --passphrase-stdin
-
-# Inspect the capsule (no passphrase needed for public header)
-aegisqr inspect config.aqr
-
-# Verify signature and integrity
-aegisqr verify config.aqr
-
-# Decrypt and restore
-aegisqr unpack config.aqr --out restored/ --passphrase "my-secure-passphrase"
-cat restored/config.txt
+aegisqr pack-gs1 \
+  --gtin 00812345678901 \
+  --sku SKU-POWER-DRILL \
+  --store 0452 \
+  --domain https://shop.brand.com \
+  --out-url
 ```
 
-### Scenario 2: AICX + AegisQR Interop (AI Knowledge Pack)
-
+### 2. Verify Scanned Tag & Invariant
 ```bash
-# 1. Package a directory into deterministic AICX archive
-aicx pack ./my_catalog_directory \
-  --profile retail-knowledge-pack \
-  --out catalog.aicx \
-  --hash blake3
-
-# 2. Inspect the archive metadata and AegisAI sidecar
-aicx inspect catalog.aicx
-
-# 3. Seal inside an AegisQR encrypted capsule
-echo "catalog-passphrase" | aegisqr pack catalog.aicx \
-  --out catalog.aqr \
-  --passphrase-stdin \
-  --aicx
-
-# 4. Transfer the capsule (file copy, USB, QR codes, etc.)
-
-# 5. On the receiving end: verify and restore
-aegisqr verify catalog.aqr
-aegisqr unpack catalog.aqr --out received/ --passphrase "catalog-passphrase"
+aegisqr verify-gs1 \
+  --url "https://shop.brand.com/01/00812345678901?p=eyJhbGciOiJFZDI1NTE5In0..." \
+  --pubkey <PUBLIC_KEY_HEX> \
+  --json
 ```
 
-### Scenario 3: Air-Gapped QR Transfer
-
+### 3. Broadcast 89-Byte Electronic Shelf Label (ESL) Packet
 ```bash
-# 1. Split capsule into QR-scannable packets
-aegisqr export qr catalog.aqr \
-  --out qr_packets/ \
-  --packet-size 512 \
-  --png
-
-# 2. Print or display QR packets
-ls qr_packets/
-# → packet-0000.png, packet-0001.png, ... packet-0009.png
-
-# 3. On receiving end: scan/stream QR codes and reassemble
-aegisqr import qr qr_packets/ --out rebuilt.aqr
-
-# 4. Verify bit-for-bit integrity
-sha256sum catalog.aqr rebuilt.aqr
-# → d8a67e62...  catalog.aqr
-# → d8a67e62...  rebuilt.aqr  ← MATCH
-
-# 5. Decrypt and use
-aegisqr unpack rebuilt.aqr --out final/ --passphrase "catalog-passphrase"
-```
-
-### Scenario 4: Signed Retail URL (Shelf-Label Trust)
-
-```bash
-# Create a signed shelf URL for a product SKU
-aegisqr pack-retail \
-  --retailer-id "aegisqr" \
-  --sku "1002345" \
-  --store-id "store-0452" \
-  --role "associate" \
-  --privkey "0707070707070707070707070707070707070707070707070707070707070707" \
-  --kid "key-1" \
-  --out associate_url.txt
-
-# Verify without associate credentials → Access Denied (fail-closed)
-aegisqr verify-retail --url-file associate_url.txt --pubkey <PUBKEY> --kid key-1
-
-# Verify with associate authentication → Success
-aegisqr verify-retail --url-file associate_url.txt --pubkey <PUBKEY> --kid key-1 --authenticated-associate
+aegisqr pack-esl \
+  --sku SKU-POWER-DRILL \
+  --store 0452 \
+  --price-cents 24999 \
+  --out-bytes
 ```
 
 ---
 
-## CLI Reference
+## 6. CLI Command Reference
 
-### AICX CLI
-
+### GS1 Digital Link 2027 & Retail Commands
 ```bash
-# Pack files into deterministic archive
-aicx pack <paths...> --out <archive.aicx> [--profile <profile>] [--hash blake3]
+# Generate signed GS1 Digital Link 2027 URI
+aegisqr pack-gs1 --gtin <14_DIGIT_GTIN> --sku <SKU> --store <STORE_ID> \
+  [--lot <LOT>] [--exp <UNIX_TS>] [--serial <SERIAL>] [--domain <DOMAIN>] [--json]
 
-# Inspect archive metadata and sidecar
-aicx inspect <archive.aicx>
+# Verify GS1 Digital Link 2027 URI
+aegisqr verify-gs1 --url "<SCANNED_URI>" --pubkey <PUBKEY_HEX> [--json]
 
-# Verify archive integrity
-aicx verify <archive.aicx>
+# Generate compact 89-byte Electronic Shelf Label (ESL) packet
+aegisqr pack-esl --sku <SKU> --store <STORE_ID> --price-cents <CENTS> [--json]
 
-# Extract archive contents
-aicx unpack <archive.aicx> --out <directory> [--no-overwrite]
+# Verify 89-byte Electronic Shelf Label (ESL) packet
+aegisqr verify-esl --packet-hex <HEX_STRING> --pubkey <PUBKEY_HEX> [--json]
 
-# Get deterministic digest (hash-only, no extraction)
-aicx digest <archive.aicx>
-
-# Generate compliance report
-aicx report <archive.aicx>
+# Run high-speed POS / Handheld scanner daemon
+aegisqr scan-daemon --socket /run/pos/scanner.sock --pubkey-hex <PUBKEY_HEX>
 ```
 
-### AegisQR CLI
-
+### Core Capsule Packaging & Air-Gap Transport
 ```bash
-# Pack a file into encrypted capsule
-aegisqr pack <input> --out <capsule.aqr> --passphrase <phrase>
-aegisqr pack <input> --out <capsule.aqr> --passphrase-stdin  # read from stdin
-
-# Pack with AICX sidecar autodiscovery
-aegisqr pack <input.aicx> --out <capsule.aqr> --passphrase-stdin --aicx
+# Pack file or directory into encrypted capsule
+aegisqr pack <input_path> --out <output.aqr> --passphrase <passphrase>
 
 # Inspect capsule public header (no passphrase needed)
 aegisqr inspect <capsule.aqr>
 
-# Verify capsule signature and integrity
-aegisqr verify <capsule.aqr>
+# Decrypt and unpack capsule (automatically quarantines executables)
+aegisqr unpack <capsule.aqr> --out <destination_dir> --passphrase <passphrase>
 
-# Decrypt and unpack capsule
-aegisqr unpack <capsule.aqr> --out <directory> --passphrase <phrase>
+# Export capsule to sequential optical QR packets
+aegisqr export qr <capsule.aqr> --out <qr_dir> --packet-size 512 [--png]
 
-# Export to QR packets
-aegisqr export qr <capsule.aqr> --out <directory> --packet-size 512 [--png]
+# Reassemble capsule from optical QR packets
+aegisqr import qr <qr_dir> --out <restored.aqr>
+```
 
-# Import from QR packets
-aegisqr import qr <directory> --out <capsule.aqr>
+---
 
-# Sign a retail URL
-aegisqr pack-retail --retailer-id <id> --sku <sku> --store-id <store> \
-  --role <role> --privkey <key> --kid <kid> --out <file>
+## 7. Omnichannel Retailer Deployment Guide
 
-# Verify a retail URL
-aegisqr verify-retail --url-file <file> --pubkey <key> --kid <kid> [--authenticated-associate]
+Major brick-and-mortar retailers with e-commerce storefronts and mobile apps deploy AegisQR across four touchpoints:
 
-# License management
-aegisqr license install <license.aqlic>
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                   Omnichannel Retail Infrastructure                    │
+│                                                                        │
+│  [Physical Shelf]       [E-Commerce Web]        [Mobile App SDK]       │
+│  • Printed GS1 2D QR    • Next.js App Router    • iOS Swift / Vision   │
+│  • 89-Byte E-Ink ESL    • Cloudflare Edge       • Android Kotlin / ML  │
+│  • Aisle / Bay Plan     • <2ms Verification     • Associate SSO Gate   │
+│                                                                        │
+│  [Receiving Dock WMS]   [Checkout Registers]    [Autonomous Swarms]    │
+│  • Batch Tag Generator  • Zebra / Honeywell     • MCP Restocking Bots  │
+│  • Sub-GHz ESL Gateway  • scan-daemon Socket    • AGV Custody Receipts │
+│  • SAP / NetSuite ERP   • Ticket-Switch Defense • Air-Gap Model Sync   │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+### 7.1 Web Storefront (Zero-Install Resolver)
+When an iPhone or Android camera scans a shelf tag, it opens:
+`https://shop.retailer.com/01/{gtin}/21/{serial}?p={token}`
+
+Add a dynamic route at `app/01/[gtin]/page.tsx` (Next.js App Router):
+```typescript
+import * as ed from '@noble/ed25519';
+
+export default async function Gs1Resolver({ params, searchParams }: Props) {
+  const { gtin } = params;
+  const token = searchParams.p;
+  if (!token) return <UnverifiedView gtin={gtin} />;
+
+  const [header, claimsB64, sigB64] = token.split('.');
+  const claims = JSON.parse(Buffer.from(claimsB64, 'base64url').toString('utf-8'));
+  const sig = Buffer.from(sigB64, 'base64url');
+  const signedData = new TextEncoder().encode(`${header}.${claimsB64}`);
+
+  // 1. Verify Ed25519 signature in <2ms
+  const isValid = ed.sync.verify(sig, signedData, Buffer.from(STORE_PUBKEY, 'hex'));
+  if (!isValid) return <CounterfeitAlertView />;
+
+  // 2. Enforce GS1 Invariant (Blocks barcode ticket-switching)
+  if (gtin.padStart(14, '0') !== String(claims.sku).padStart(14, '0')) {
+    return <FraudAlertView reason="GTIN does not match cryptographically signed SKU" />;
+  }
+
+  // 3. Render verified Digital Product Passport & 1-Click Pay
+  const product = await catalogService.get(claims.sku);
+  return <VerifiedProductView product={product} claims={claims} />;
+}
+```
+
+### 7.2 Native Mobile App SDK (iOS & Android)
+* Configure Universal Links (`apple-app-site-association`) and Android App Links (`assetlinks.json`) for path `/01/*`.
+* **Dual-Persona Experience**:
+  * **Shopper Mode**: Displays user reviews, dietary alerts, loyalty points, and self-scan checkout.
+  * **Store Associate Mode (Authenticated with Okta / Entra ID SSO)**: Displays backroom stock count, shelf coordinates (*Aisle 4, Bay B, Shelf 2*), supplier lot number, and internal wholesale margins.
+
+### 7.3 POS & Self-Checkout Shrinkage Prevention
+Ticket-switching (swapping high-value item barcodes with $0.99 items) is eliminated:
+* The bi-optic checkout scanner pipes scanned URIs into `aegisqr scan-daemon` over a local UNIX socket.
+* If a customer attempts to scan a $250 power drill with a swapped $0.99 lemon tag, the signature check and SKU invariant fail immediately, freezing the transaction and alerting store associates.
+
+*For complete implementation code (Swift, Kotlin, Python POS drivers, and ESL gateways), consult [`docs/RETAIL_INTEGRATION_GUIDE.md`](docs/RETAIL_INTEGRATION_GUIDE.md).*
+
+---
+
+## 8. Third-Party Agent Harness & Multi-Agent Swarm Support
+
+AegisQR is **100% vendor-neutral, harness-agnostic, and agent-agnostic**. Any third-party AI harness, multi-agent framework, or autonomous robotics stack can integrate via three primary channels:
+
+### 1. Model Context Protocol (MCP) JSON-RPC 2.0 stdio Server
+Run `aegisqr-mcp` as a subprocess to give AI agents safe, fail-closed access to cryptographic operations.
+
+#### Compatible Harnesses & Environments:
+* **Claude Desktop** (`claude_desktop_config.json`)
+* **Antigravity & Cursor** (`mcpServers` configuration)
+* **LangChain / LangGraph** (via Python `mcp` client package)
+* **LlamaIndex** (via MCP ToolSpec)
+* **AutoGen & CrewAI** (via custom tool adapter)
+* **Custom Enterprise Test Harnesses** (direct JSON-RPC over stdin/stdout)
+
+### Exposed MCP Tools (15 Autonomous Tools)
+
+| Tool Name | Category | Description |
+| :--- | :--- | :--- |
+| `inspect_capsule` | Security | Inspect `.aqr` header and metadata without decrypting |
+| `verify_capsule` | Security | Validate Ed25519 signature & BLAKE3 chunk hashes against trust store |
+| `unpack_capsule` | Security | Decrypt container with automated executable quarantining |
+| `pack_capsule` | Security | Seal files/directories into encrypted `.aqr` capsules |
+| `pack_gs1_digital_link` | Retail | Generate signed GS1 Digital Link 2027 URI for shelf labels |
+| `verify_gs1_digital_link` | Retail | Verify GS1 URI, Luhn check digit, and GTIN-to-SKU binding |
+| `pack_esl_packet` | Retail | Generate compact 89-byte binary packet for e-ink displays |
+| `verify_esl_packet` | Retail | Cryptographically verify 89-byte ESL display packet |
+| `verify_retail_url` | Retail | Verify legacy retail deep-link with dual-persona SSO check |
+| `pack_retail_url` | Retail | Generate signed retail deep-link URL |
+| `sign_custody_transfer` | Logistics | Sign non-repudiable autonomous custody manifest |
+| `verify_custody_receipt` | Logistics | Verify cryptographic receipt from recipient agent / AGV |
+| `export_qr_packets` | Air-Gap | Slice capsule into sequential optical QR packets |
+| `import_qr_packets` | Air-Gap | Reassemble capsule from optical QR packet sequence |
+| `license_status` | Enterprise | Inspect offline `.aqlic` license and seat count |
+
+### Python Harness Integration Example (LangChain / FastMCP)
+```python
+import subprocess
+import json
+
+class AegisQRMCPClient:
+    def __init__(self, binary_path="aegisqr-mcp"):
+        self.proc = subprocess.Popen(
+            [binary_path],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True
+        )
+
+    def call_tool(self, tool_name: str, arguments: dict):
+        req = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": tool_name, "arguments": arguments}
+        }
+        self.proc.stdin.write(json.dumps(req) + "\n")
+        self.proc.stdin.flush()
+        res = json.loads(self.proc.stdout.readline())
+        return res.get("result")
+
+# Third-party agent verifies shelf tag autonomously
+client = AegisQRMCPClient()
+result = client.call_tool("verify_gs1_digital_link", {
+    "url": "https://shop.brand.com/01/00812345678901?p=...",
+    "public_key_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+})
+print("Agent Verification Result:", result)
+```
+
+---
+
+## 9. Autonomous Logistics & Custody Transfer (A2A)
+
+For warehouse robotics, Automated Guided Vehicles (AGVs), and drone swarms operating without continuous Wi-Fi:
+* **Custody Manifests**: Agent A generates a cryptographically signed [`CustodyTransferManifest`](AegisQR/crates/aegisqr-core/src/a2a.rs).
+* **Optical Hand-off**: The manifest is displayed on an e-ink or optical screen and scanned by Agent B's onboard camera.
+* **Non-Repudiation Receipt**: Agent B cryptographically signs a [`CustodyTransferReceipt`](AegisQR/crates/aegisqr-core/src/a2a.rs) confirming physical possession.
+
+---
+
+## 10. Enterprise Licensing & Seat Management
+
+AegisQR Suite features an **offline-first cryptographic licensing model**:
+* Licenses are signed `.aqlic` files distributed to edge systems.
+* Zero phone-home telemetry.
+* Enforces expiry dates, grace periods, seat counts, and feature flags offline.
+* **Fail-Safe Invariant**: Core decryption and data recovery operations are **never blocked** even if a license expires, preventing data hostage scenarios.
+
+```bash
+# Install commercial license
+aegisqr license install /path/to/enterprise.aqlic
+
+# Check status programmatically (JSON)
 aegisqr license status --json
-aegisqr license show --json
 ```
 
 ---
 
-## Use Cases
+## 11. Verification & Scenario Test Suite (22/22 Pass)
 
-### When to Use AegisQR Suite
-
-| Use Case | Solution | Commands |
-|----------|----------|----------|
-| **AI Model Distribution** | Pack model artifacts into signed, encrypted capsules for edge deployment | `aicx pack` → `aegisqr pack` → `aegisqr verify` → `aegisqr unpack` |
-| **Air-Gapped Data Transfer** | Split capsules into QR packets for camera-scan transport | `aegisqr export qr` → scan → `aegisqr import qr` |
-| **Session Backup/Restore** | Encrypt and sign agent session state for cross-provider portability | `aicx pack` → `aegisqr pack` → transfer → `aegisqr unpack` |
-| **Compliance Audit Trail** | Package audit logs with Ed25519 signatures for tamper evidence | `aegisqr pack` with audit sidecar |
-| **Secure Config Delivery** | Encrypt configuration files for specific recipient roles | `aegisqr pack` with role-gated policy |
-| **Dataset Integrity** | Deterministic BLAKE3-verifiable packaging for RAG pipelines | `aicx pack` → `aicx verify` → `aicx digest` |
-| **Shelf-Label Security** | Signed QR URLs that gate associate-only content behind SSO | `aegisqr pack-retail` → `aegisqr verify-retail` |
-| **Firmware Updates** | Encrypted, signed firmware capsules for offline devices | `aegisqr pack` → QR export → scan → `aegisqr unpack` |
-
-### When NOT to Use AegisQR Suite
-
-- Real-time or streaming data (AegisQR is a batch capsule format)
-- Situations requiring automatic payload execution (auto-execute is always disabled)
-- Simple file compression without security requirements (use `aicx` alone)
-- Network-connected environments where TLS is sufficient (use HTTPS + mTLS)
-
----
-
-## Integration with Enterprise AI Gateways & Agent Swarms
-
-AegisQR Suite provides enterprise-grade cryptographic security, offline data transport, and tamper-evident packaging for autonomous AI agent gateways and multi-agent swarms.
-
-### Integration Points
-
-| Capability | AI Gateway Component | AegisQR Role |
-|------------|---------------------|--------------|
-| **Model Artifact Distribution** | Model Weights & LoRA Adapters | Pack, sign, and verify model weights for edge deployment |
-| **Context Compression** | Agent Memory Archiver | AICX deterministic compression for session transcripts & trajectories |
-| **Cross-Provider Session Backup** | Multi-Provider Session Memory | Encrypted capsule backup/restore across provider switches |
-| **Air-Gapped Agent Updates** | Disconnected Node Synchronization | QR packet stream delivery to offline/air-gapped environments |
-| **Audit Trail & Provenance** | Immutable Audit Engine | Signed, tamper-evident audit log packaging and approval tokens |
-| **Model Context Protocol (MCP)** | JSON-RPC 2.0 stdio Server | 15 autonomous tools for verification, packing, and custody transfer |
-
-### Deployment Architecture
-
-```
-┌─────────────────────────────────────────────────────────┐
-│               Enterprise AI Agent Gateway               │
-│                                                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
-│  │ Memory & RAG │  │ Cross-Provider│  │ Tool Quota   │  │
-│  │ Extensions   │  │ Session Store│  │ & Policy Mgr │  │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  │
-│         │                  │                  │         │
-│         └──────────────────┼──────────────────┘         │
-│                            │                            │
-│                   ┌────────┴────────┐                   │
-│                   │  AegisQR / MCP  │                   │
-│                   │  Integration    │                   │
-│                   │  Layer          │                   │
-│                   └────────┬────────┘                   │
-│                            │                            │
-│              ┌─────────────┼─────────────┐              │
-│              │             │             │              │
-│              v             v             v              │
-│       ┌──────────┐  ┌──────────┐  ┌──────────┐        │
-│       │ aegisqr  │  │  aicx    │  │ audit    │        │
-│       │ CLI      │  │  CLI     │  │ packager │        │
-│       └──────────┘  └──────────┘  └──────────┘        │
-│              │             │             │              │
-│              v             v             v              │
-│       .aqr capsules   .aicx archives  Audit logs       │
-│       QR packets      Compressed mem  Approval tokens  │
-└─────────────────────────────────────────────────────────┘
-              │                    │
-              v                    v
-       Edge Devices          Local Storage
-       (Jetson Orin,         (~/.aegisqr/vault/)
-        Air-gapped)
-```
-
-### Installation for Enterprise Gateways
+The suite includes 22 automated end-to-end black-box integration tests exercising all retail, cryptographic, ESL, daemon, and licensing capabilities:
 
 ```bash
-# 1. Install AegisQR Suite binaries
-cd /path/to/aegisqr-suite && ./scripts/install.sh
-
-# 2. Verify
-aegisqr-cli --help
-aicx-cli --help
-
-# 3. Configure Model Context Protocol (MCP) in your agent environment
-# Add to your agent configuration:
-# "aegisqr": {
-#   "command": "aegisqr-mcp"
-# }
+cd enterprise-scenarios
+./run_all.sh
 ```
+
+| Scenario ID | Test Name | Verified Invariant |
+| :--- | :--- | :--- |
+| **S01** | `test_scenario_1_customer_scan` | Consumer URL parsing & signature validation |
+| **S02** | `test_scenario_2_associate_scan` | Associate SSO role-gating & telemetry unlock |
+| **S03** | `test_scenario_3_retail_knowledge_pack` | AICX retail catalog packaging & verification |
+| **S04** | `test_scenario_4_wrapped_capsule` | Capsule packaging with embedded AICX archive |
+| **S05** | `test_scenario_5_qr_export_import` | Chunked QR packet export, reassembly & unpack |
+| **S06** | `test_scenario_6_tamper_detection` | Fail-closed quarantine on bit modification |
+| **S07** | `test_scenario_7_offline_resolution` | 100% offline verification without internet |
+| **S08** | `test_scenario_8_auto_execute_denied` | `auto_execute_default: false` & executable quarantine |
+| **S09** | `test_scenario_9_standard_scanner_compatibility` | Standard barcode scan-gun URL decoding |
+| **S10** | `test_scenario_10_sidecar_discovery` | Strict AICX sidecar binding & validation |
+| **S11** | `test_scenario_11_key_rotation` | Key ID (`kid`) rotation & multiple public keys |
+| **S12** | `test_scenario_12_large_file_streaming` | High-throughput streaming without memory leaks |
+| **S13** | `test_scenario_13_installer` | Scripted distribution & directory setup |
+| **S14** | `test_scenario_14_trial_mode` | Unlicensed execution with polite reminder |
+| **S15** | `test_scenario_15_commercial_license` | Cryptographic `.aqlic` signature & seat check |
+| **S16** | `test_scenario_16_license_failures` | Rejection of forged, expired, or malformed licenses |
+| **S17** | `test_scenario_17_standardized_json_flag` | Consistent machine-readable JSON schema output |
+| **S18** | `test_scenario_18_gs1_digital_link_2027` | GS1 2027 URL, Luhn check digit, and SKU invariant |
+| **S19** | `test_scenario_19_scan_daemon_continuous_stream` | POS daemon sub-millisecond continuous stream |
+| **S20** | `test_scenario_20_esl_binary_packet` | Compact 89-byte ESL display binary packet |
+| **S21** | `test_scenario_21_autonomous_custody_transfer` | Non-repudiable Agent-to-Agent custody hand-off |
+| **S22** | `test_scenario_22_pqc_hybrid_envelope` | Post-quantum ML-DSA-65 / Dilithium3 hybrid signing |
 
 ---
 
-## Enterprise Licensing
+## 12. Troubleshooting & Support
 
-AegisQR Suite operates on an **offline-first cryptographic licensing model** (`.aqlic` signed JSON) — no phone-home, no telemetry.
+### Common Issues & Resolutions
 
-### License Management
+| Issue | Cause | Resolution |
+| :--- | :--- | :--- |
+| `INVALID_SIGNATURE` | Payload modified or incorrect public key | Check key ID (`--kid`) and verify public key hex |
+| `SHELF_SWAP_DETECTED` | URL GTIN doesn't match signed SKU | Potential barcode theft attempt; alert attendant |
+| `EXECUTABLE_QUARANTINED` | File has executable extension (.sh, .py, etc.) | By design. Inspect files in `quarantine/` before manual run |
+| `DAEMON_SOCKET_BUSY` | Previous daemon instance still running | Remove `/run/pos/scanner.sock` or specify new path |
 
-```bash
-# Install a license (verified before copy)
-aegisqr license install ./my_license.aqlic
-
-# Check validity
-aegisqr license status --json
-
-# View full details
-aegisqr license show --json
-```
-
-### Config Directories
-
-| Path | Purpose |
-|------|---------|
-| `/etc/aegisqr/license.aqlic` | Global license |
-| `~/.config/aegisqr/license.aqlic` | User license (portable) |
-| `/etc/aegisqr/trusted_keys.d/` | Rotated public keys |
-
----
-
-## Development
-
-### Build & Test
-
-```bash
-# Build everything
-cd aicx && cargo build --workspace
-cd AegisQR && cargo build --workspace
-
-# Run all tests
-cd aicx && cargo test --workspace        # 43 tests
-cd AegisQR && cargo test --workspace     # integration tests
-
-# Build Python bindings
-cd aicx/bindings/python && maturin develop
-
-# Run Python tests
-cd aicx && python -m pytest
-```
-
-### Project Structure
-
-- **`aicx/crates/aicx-core/`** — Archive engine (pack, unpack, verify, digest, sidecar)
-- **`aicx/crates/aicx-cli/`** — Rust CLI binary
-- **`aicx/bindings/python/`** — PyO3 native bindings
-- **`AegisQR/crates/aegisqr-core/`** — Core capsule format (encrypt, sign, QR)
-- **`AegisQR/crates/aegisqr-cli/`** — Rust CLI binary
-- **`AegisQR/crates/aegisqr-agent/`** — AegisAI sidecar + provenance tracking
-- **`AegisQR/crates/aegisqr-audit/`** — Audit trail + approval tokens
-- **`AegisQR/crates/aegisqr-policy/`** — Enterprise policy enforcement
-
-### Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Make changes with tests
-4. Run `cargo test --workspace` and `cargo clippy --workspace`
-5. Submit a pull request
-
----
-
-## Troubleshooting
-
-### Common Issues
-
-| Issue | Solution |
-|-------|----------|
-| `command not found: aicx-cli` | Run `./scripts/install.sh` or add `~/.local/bin` to PATH |
-| `command not found: aegisqr-cli` | Same as above |
-| `argon2 failure` | Check passphrase length (min 8 chars recommended) |
-| `decryption failure` | Wrong passphrase or corrupted capsule |
-| `signature verification failed` | Capsule was tampered with or wrong public key |
-| `AICX sidecar manifest_hash mismatch` | Archive was modified after sidecar generation |
-| QR packets fail to reassemble | Missing packets — check packet count matches total |
-
-### Getting Help
-
-```bash
-# CLI help
-aicx-cli --help
-aegisqr-cli --help
-
-# Verbose output
-aegisqr pack --verbose input.txt --out capsule.aqr --passphrase "test"
-
-# Debug mode
-RUST_LOG=debug aegisqr verify capsule.aqr
-```
-
----
-
-## License
-
-Apache 2.0 — See [LICENSE](LICENSE) for details.
-
-## Mission Statement
-
-In the AI age, the primary consumers of data are no longer human eyes — they are autonomous AI agents, ML models, and automated pipelines processing trillions of records across untrusted network nodes. AegisQR Suite establishes **absolute cryptographic certainty and zero-trust boundaries** for secure information sharing:
-
-1. **Total Operational Privacy** — 100% offline verification, no telemetry
-2. **Immutable Traceability** — BLAKE3 catalogs + AegisAI sidecars for audit
-3. **Fail-Closed Default** — Role-gating, executable quarantine, mathematical enforcement
+For technical inquiries, enterprise deployments, and hardware scanner certifications, open an issue on GitHub or consult [`docs/RETAIL_INTEGRATION_GUIDE.md`](docs/RETAIL_INTEGRATION_GUIDE.md).
